@@ -73,8 +73,6 @@ export default async function StockPage({ searchParams }: StockPageProps) {
         return quantities.every((q) => q > 19);
       })
     : allProducts;
-console.log("allProducts", allProducts);
-
 
   const total = filtered.length;
   const paginatedProducts = filtered
