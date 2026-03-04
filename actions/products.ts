@@ -18,7 +18,7 @@ const variantSchema = z.object({
 
 const imageSchema = z.object({
   id: z.string().optional(),
-  url: z.string().url(),
+  url: z.string().min(1),
   publicId: z.string().min(1),
   isPrimary: z.boolean(),
   order: z.number(),

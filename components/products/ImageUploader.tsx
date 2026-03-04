@@ -42,8 +42,14 @@ export function ImageUploader({ images, onChange, disabled }: ImageUploaderProps
 
       const res = await fetch("/api/upload", { method: "POST", body: formData });
       if (!res.ok) {
-        const err = await res.json();
-        toast.error(err.error ?? "Falha no upload");
+        const text = await res.text();
+        let message = "Falha no upload";
+        try {
+          message = JSON.parse(text)?.error ?? message;
+        } catch {
+          // empty or non-JSON body — keep default message
+        }
+        toast.error(message);
         continue;
       }
       const { url, publicId } = await res.json();

@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
-import { uploadImage } from "@/lib/cloudinary";
 import { nanoid } from "nanoid";
+import { writeFile } from "fs/promises";
+import path from "path";
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5 MB
 const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif"];
@@ -33,10 +34,20 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const buffer = Buffer.from(await file.arrayBuffer());
-  const filename = `${nanoid()}-${file.name.replace(/\s+/g, "-")}`;
+  try {
+    const ext = file.name.split(".").pop() ?? "jpg";
+    const filename = `${nanoid()}.${ext}`;
+    const buffer = Buffer.from(await file.arrayBuffer());
 
-  const { url, publicId } = await uploadImage(buffer, filename);
+    const uploadDir = path.join(process.cwd(), "public", "uploads");
+    await writeFile(path.join(uploadDir, filename), buffer);
 
-  return NextResponse.json({ url, publicId });
+    const url = `/uploads/${filename}`;
+    const publicId = `uploads/${filename}`;
+
+    return NextResponse.json({ url, publicId });
+  } catch (err) {
+    console.error("[upload] Error saving file:", err);
+    return NextResponse.json({ error: "Falha ao salvar imagem." }, { status: 500 });
+  }
 }

@@ -26,6 +26,7 @@ import {
 } from "@/components/ui/select";
 import { ImageUploader, UploadedImage } from "@/components/products/ImageUploader";
 import { VariantManager, Variant } from "@/components/products/VariantManager";
+import { NumericFormat } from "react-number-format";
 import { toast } from "sonner";
 import { ArrowLeft } from "lucide-react";
 
@@ -120,7 +121,7 @@ export function ProductForm({
     const productData: ProductFormData = {
       name: data.name,
       description: data.description,
-      price: parseFloat(data.price.replace(",", ".")),
+      price: parseFloat(data.price),
       brand: data.brand,
       gender: data.gender,
       categoryId: data.categoryId,
@@ -210,12 +211,16 @@ export function ProductForm({
                   <FormItem>
                     <FormLabel>Preço (R$) *</FormLabel>
                     <FormControl>
-                      <Input
-                        type="number"
-                        step="0.01"
-                        min="0"
-                        placeholder="0,00"
-                        {...field}
+                      <NumericFormat
+                        customInput={Input}
+                        prefix="R$ "
+                        thousandSeparator="."
+                        decimalSeparator=","
+                        decimalScale={2}
+                        fixedDecimalScale
+                        placeholder="R$ 0,00"
+                        value={field.value}
+                        onValueChange={(values) => field.onChange(values.value)}
                         disabled={isPending}
                       />
                     </FormControl>
