@@ -1,0 +1,32 @@
+services:
+
+  # Serviço PostgreSQL 17
+  postgres:
+    container_name: lojaderoupa-postgres
+    image: postgres:17-alpine
+    ports:
+      - '${DB_PORT:-5432}:5432'
+    environment:
+      - POSTGRES_USER=${DB_USERNAME}
+      - POSTGRES_PASSWORD=${DB_PASSWORD}
+      - POSTGRES_DB=${DB_NAME}
+      - PGDATA=/var/lib/postgresql/data/pgdata
+    volumes:
+      # Volume persistente para dados
+      - postgres-data:/var/lib/postgresql/data
+    networks:
+      - lojaderoupa-network
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U ${DB_USERNAME} -d ${DB_NAME}']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+volumes:
+  postgres-data:
+    driver: local
+
+networks:
+  lojaderoupa-network:
+    driver: bridge

@@ -1,0 +1,153 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider        = "prisma-client-js"
+  previewFeatures = ["driverAdapters"]
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ─── Enums ────────────────────────────────────────────────────────────────────
+
+enum Gender {
+  MALE
+  FEMALE
+  UNISEX
+  KIDS
+}
+
+enum MovementType {
+  IN
+  OUT
+  ADJUSTMENT
+}
+
+enum CustomFieldType {
+  TEXT
+  NUMBER
+  BOOLEAN
+  SELECT
+}
+
+// ─── Models ───────────────────────────────────────────────────────────────────
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  name         String
+  createdAt    DateTime @default(now())
+}
+
+model Category {
+  id        String    @id @default(cuid())
+  name      String    @unique
+  slug      String    @unique
+  createdAt DateTime  @default(now())
+  products  Product[]
+}
+
+model Supplier {
+  id        String    @id @default(cuid())
+  name      String
+  contact   String?
+  email     String?
+  phone     String?
+  createdAt DateTime  @default(now())
+  products  Product[]
+}
+
+model CustomField {
+  id         String           @id @default(cuid())
+  label      String
+  type       CustomFieldType
+  options    Json?            // JSON array of strings for SELECT type
+  isRequired Boolean          @default(false)
+  order      Int              @default(0)
+  createdAt  DateTime         @default(now())
+  values     CustomFieldValue[]
+}
+
+model Product {
+  id                String             @id @default(cuid())
+  name              String
+  description       String
+  price             Decimal            @db.Decimal(10, 2)
+  brand             String
+  gender            Gender
+  categoryId        String
+  supplierId        String
+  lastAlertSentAt   DateTime?
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
+  category          Category           @relation(fields: [categoryId], references: [id])
+  supplier          Supplier           @relation(fields: [supplierId], references: [id])
+  images            ProductImage[]
+  variants          ProductVariant[]
+  customFieldValues CustomFieldValue[]
+  stockMovements    StockMovement[]
+
+  @@index([categoryId])
+  @@index([supplierId])
+}
+
+model ProductVariant {
+  id              String          @id @default(cuid())
+  productId       String
+  size            String
+  color           String
+  quantity        Int             @default(0)
+  lastAlertSentAt DateTime?       // throttle de 24h por variantId
+  product         Product         @relation(fields: [productId], references: [id], onDelete: Cascade)
+  stockMovements  StockMovement[]
+
+  // Cada combinação size+color deve ser única por produto
+  @@unique([productId, size, color])
+  @@index([productId])
+}
+
+model ProductImage {
+  id        String  @id @default(cuid())
+  productId String
+  url       String
+  publicId  String  // Cloudinary public_id for deletion
+  isPrimary Boolean @default(false)
+  order     Int     @default(0)
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@index([productId])
+}
+
+model CustomFieldValue {
+  id            String      @id @default(cuid())
+  productId     String
+  customFieldId String
+  value         String
+  product       Product     @relation(fields: [productId], references: [id], onDelete: Cascade)
+  customField   CustomField @relation(fields: [customFieldId], references: [id], onDelete: Cascade)
+
+  @@unique([productId, customFieldId])
+  @@index([productId])
+}
+
+model StockMovement {
+  id             String         @id @default(cuid())
+  productId      String
+  variantId      String         // FK obrigatório — movimentações nunca ao produto genérico
+  type           MovementType
+  quantityBefore Int
+  quantityAfter  Int
+  delta          Int
+  reason         String?
+  performedBy    String?
+  createdAt      DateTime       @default(now())
+  product        Product        @relation(fields: [productId], references: [id], onDelete: Cascade)
+  variant        ProductVariant @relation(fields: [variantId], references: [id], onDelete: Cascade)
+
+  @@index([productId])
+  @@index([variantId])
+  @@index([createdAt])
+}
