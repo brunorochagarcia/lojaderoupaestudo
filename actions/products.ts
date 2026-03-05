@@ -34,7 +34,10 @@ const productSchema = z.object({
   gender: z.nativeEnum(Gender),
   categoryId: z.string().min(1, "Categoria obrigatória"),
   supplierId: z.string().min(1, "Fornecedor obrigatório"),
-  variants: z.array(variantSchema).min(1, "Pelo menos uma variante é obrigatória"),
+  color: z.string().optional(),
+  size: z.string().optional(),
+  quantity: z.number().int().min(0).optional(),
+  variants: z.array(variantSchema),
   images: z.array(imageSchema).min(1, "Pelo menos uma imagem é obrigatória"),
   customFields: z.record(z.string(), z.string()).optional(),
 });
@@ -139,7 +142,7 @@ export async function createProduct(data: ProductFormData, performedBy: string) 
     return { error: Object.values(parsed.error.flatten().fieldErrors).flat()[0] ?? "Dados inválidos" };
   }
 
-  const { name, description, price, brand, gender, categoryId, supplierId, variants, images, customFields } =
+  const { name, description, price, brand, gender, categoryId, supplierId, color, size, quantity, variants, images, customFields } =
     parsed.data;
 
   // Verificar unicidade de variantes (size + color)
@@ -160,6 +163,9 @@ export async function createProduct(data: ProductFormData, performedBy: string) 
       gender,
       categoryId,
       supplierId,
+      color: color ?? null,
+      size: size ?? null,
+      quantity: quantity ?? 0,
       images: {
         create: activeImages.map((img) => ({
           url: img.url,
@@ -213,7 +219,7 @@ export async function updateProduct(id: string, data: ProductFormData, performed
     return { error: Object.values(parsed.error.flatten().fieldErrors).flat()[0] ?? "Dados inválidos" };
   }
 
-  const { name, description, price, brand, gender, categoryId, supplierId, variants, images, customFields } =
+  const { name, description, price, brand, gender, categoryId, supplierId, color, size, quantity, variants, images, customFields } =
     parsed.data;
 
   // Verificar unicidade de variantes
@@ -270,6 +276,9 @@ export async function updateProduct(id: string, data: ProductFormData, performed
       gender,
       categoryId,
       supplierId,
+      color: color ?? null,
+      size: size ?? null,
+      quantity: quantity ?? 0,
     },
   });
 

@@ -80,6 +80,9 @@ model Product {
   gender            Gender
   categoryId        String
   supplierId        String
+  color             String?
+  size              String?
+  quantity          Int                @default(0)
   lastAlertSentAt   DateTime?
   createdAt         DateTime           @default(now())
   updatedAt         DateTime           @updatedAt

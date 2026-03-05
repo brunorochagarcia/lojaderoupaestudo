@@ -45,6 +45,9 @@ const formSchema = z.object({
   gender: z.nativeEnum(Gender),
   categoryId: z.string().min(1, "Categoria obrigatória"),
   supplierId: z.string().min(1, "Fornecedor obrigatório"),
+  color: z.string().optional(),
+  size: z.string().optional(),
+  quantity: z.string().optional(),
 });
 
 type FormSchema = z.infer<typeof formSchema>;
@@ -64,6 +67,9 @@ interface ProductFormProps {
     gender: Gender;
     categoryId: string;
     supplierId: string;
+    color?: string | null;
+    size?: string | null;
+    quantity?: number | null;
     images: UploadedImage[];
     variants: Variant[];
     customFieldValues?: Record<string, string>;
@@ -97,25 +103,26 @@ export function ProductForm({
       gender: product?.gender ?? Gender.UNISEX,
       categoryId: product?.categoryId ?? "",
       supplierId: product?.supplierId ?? "",
+      color: product?.color ?? "",
+      size: product?.size ?? "",
+      quantity: product?.quantity != null ? String(product.quantity) : "",
     },
   });
 
   function onSubmit(data: FormSchema) {
-    // Validate images and variants
+    // Validate images
     if (images.filter((i) => !i.isDeleted).length === 0) {
       toast.error("Adicione pelo menos uma imagem.");
       return;
     }
-    if (variants.length === 0) {
-      toast.error("Adicione pelo menos uma variante.");
-      return;
-    }
 
-    // Check duplicate variants
-    const keys = variants.map((v) => `${v.size}__${v.color}`);
-    if (new Set(keys).size !== keys.length) {
-      toast.error("Existem variantes com a mesma combinação de tamanho e cor.");
-      return;
+    // Check duplicate variants (only when variants exist)
+    if (variants.length > 0) {
+      const keys = variants.map((v) => `${v.size}__${v.color}`);
+      if (new Set(keys).size !== keys.length) {
+        toast.error("Existem variantes com a mesma combinação de tamanho e cor.");
+        return;
+      }
     }
 
     const productData: ProductFormData = {
@@ -126,6 +133,9 @@ export function ProductForm({
       gender: data.gender,
       categoryId: data.categoryId,
       supplierId: data.supplierId,
+      color: data.color || undefined,
+      size: data.size || undefined,
+      quantity: data.quantity ? parseInt(data.quantity) : undefined,
       variants,
       images,
       customFields: customFieldValues,
@@ -334,6 +344,48 @@ export function ProductForm({
                   </FormItem>
                 )}
               />
+
+              <FormField
+                control={form.control}
+                name="color"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Cor</FormLabel>
+                    <FormControl>
+                      <Input placeholder="Ex: Preto, Azul…" {...field} disabled={isPending} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="size"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Tamanho</FormLabel>
+                    <FormControl>
+                      <Input placeholder="Ex: M, GG, 42…" {...field} disabled={isPending} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="quantity"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Quantidade</FormLabel>
+                    <FormControl>
+                      <Input type="number" min="0" placeholder="0" {...field} disabled={isPending} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
             </div>
           </section>
 
@@ -345,9 +397,9 @@ export function ProductForm({
 
           {/* Variantes */}
           <section className="rounded-lg border bg-white p-5 dark:bg-gray-900 space-y-3">
-            <h2 className="font-semibold">Variantes *</h2>
+            <h2 className="font-semibold">Variantes <span className="text-muted-foreground font-normal text-sm">(opcional)</span></h2>
             <p className="text-xs text-muted-foreground">
-              Cada linha representa uma combinação única de tamanho + cor com quantidade independente.
+              Use quando o produto tiver múltiplas combinações de tamanho + cor, cada uma com quantidade independente.
             </p>
             <VariantManager variants={variants} onChange={setVariants} disabled={isPending} />
           </section>

@@ -145,6 +145,24 @@ export default async function ProductDetailPage({
                   currency: "BRL",
                 }).format(Number(product.price))}
               </dd>
+              {product.color && (
+                <>
+                  <dt className="text-muted-foreground">Cor</dt>
+                  <dd className="font-medium">{product.color}</dd>
+                </>
+              )}
+              {product.size && (
+                <>
+                  <dt className="text-muted-foreground">Tamanho</dt>
+                  <dd className="font-medium">{product.size}</dd>
+                </>
+              )}
+              {(product.quantity != null) && (
+                <>
+                  <dt className="text-muted-foreground">Quantidade</dt>
+                  <dd className="font-medium">{product.quantity}</dd>
+                </>
+              )}
             </dl>
 
             {product.description && (
