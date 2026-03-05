@@ -1,0 +1,28 @@
+Projeto Loja de Roupas
+
+
+PROMPT1 
+
+Me ajude a aprimorar esse prompt inicial para desenvolvimento de um aplicativo, considerando a atuação de um desenvolvedor senior em uma reunião, fazendo as perguntas e pedindo os esclarecimentos necessários para a produção do projeto:
+
+
+"Atuando como um desenvolvedor de sistemas Senior, me ajuda a desenvolver um aplicativo web de controle de estoque de quem uma loja de roupa.
+
+O sistema precisa ser:
+
+- Um app next.js
+- Utilizar TypeScript
+- Integrar PostGreSQL + Prisma como banco de dados
+
+O aplicativo precisa conseguir ter as seguintes funcionalidades
+
+- Cadastrar, consultar, editar e deletar qualquer peça de roupa
+- As roupas devem ter como campos obrigatórios de cadastro como foto, nome, categoria, preço, quantidade, tamanhos, gênero, descrição, marca, fornecedor. 
+- Os campos de cadastro devem poder ser editáveis, inclusive podendo acrescentar ou excluir campos
+- Sempre confirmar ao excluir um produto ou campo de cadastro
+- Uma barra para busca (searchbar)
+- Página geral de controle de estoque com todos os produtos listados, com preço, tamanho, gênero
+- Página para cada produto cadastrado, demonstrando os detalhes, como foto e descrição, além de todos os outros campos do cadastro
+- conseguir filtrar e editar as categoria usando um mnu de contexto (drop down)
+- criar um badge de estoque com código de cor relacionado a quantidade da peça em estoque (verde >20, amarelo =< 19 > 6, vermelho < 5)"
+

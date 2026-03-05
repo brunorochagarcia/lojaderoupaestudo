@@ -1,0 +1,53 @@
+Perguntas e opções dadas pelo Claude durante a implementação
+
+Li o documento completo. São 11 fases com ~60 tarefas. Antes de começar, preciso esclarecer alguns pontos críticos:                                                                                                               
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+● User answered Claude's questions:                                                                                                                                                                                                 
+← ⎿☒ · Onde o projeto Next.js deve ser criado? → Subpasta /lojaderoupaia/app ✔ Submit  →                                                                                                                                            
+     · Você tem um banco PostgreSQL disponível localmente ou preciso configurar com Docker? → PostgreSQL local já rodando                                                                                                           
+     · Para Cloudinary e Resend, você tem as credenciais reais ou devo usar valores placeholder no .env.example e prosseguir sem testar integrações externas? → Usar placeholders (Recommended)
+
+Qual a DATABASE_URL do seu PostgreSQL local? (ex: postgresql://user:password@localhost:5432/lojaderoupaia)                                                                                                                          
+                                                                                                                                                                                                                                    
+❯ 1. postgresql://bruno:bruno2026@localhost:5432/bruno_db?schema=public" 
+
+ Todas as 11 fases foram implementadas com sucesso. Aqui está o resumo completo: 
+                                                                                                                                                                                                                                    
+  ✅ Build limpo — next build e tsc --noEmit sem erros                                                                                                                                                                             
+                                                                                                                                                                                                                                    
+  O que foi implementado                                                                                                                                                                                                          
+                                                                                                                                                                                                                                    
+  ┌───────────────────┬────────┬────────────────────────────────────────────────────────────────────────┐                                                                                                                           
+  │       Fase        │ Status │                               Destaques                                │                                                                                                                           
+  ├───────────────────┼────────┼────────────────────────────────────────────────────────────────────────┤                                                                                                                           
+  │ 1 — Setup         │ ✅     │ Next.js 16, TypeScript strict, shadcn/ui, todas as dependências        │                                                                                                                            
+  ├───────────────────┼────────┼────────────────────────────────────────────────────────────────────────┤                                                                                                                           
+  │ 2 — Prisma        │ ✅     │ Schema completo com 9 modelos, migration aplicada, seed com 5 produtos │
+  ├───────────────────┼────────┼────────────────────────────────────────────────────────────────────────┤                                                                                                                           
+  │ 3 — Auth          │ ✅     │ NextAuth v5, JWT, login/logout, proxy de proteção de rotas             │                                                                                                                            
+  ├───────────────────┼────────┼────────────────────────────────────────────────────────────────────────┤                                                                                                                           
+  │ 4 — Layout        │ ✅     │ Sidebar, Header com logout, ConfirmDialog reutilizável, Sonner         │                                                                                                                            
+  ├───────────────────┼────────┼────────────────────────────────────────────────────────────────────────┤                                                                                                                           
+  │ 5 — CRUDs suporte │ ✅     │ Categorias, Fornecedores, Campos Personalizados com drag-and-drop      │                                                                                                                            
+  ├───────────────────┼────────┼────────────────────────────────────────────────────────────────────────┤                                                                                                                           
+  │ 6 — Cloudinary    │ ✅     │ Upload multi-imagem, drag-and-drop, reordenação, foto principal        │                                                                                                                            
+  ├───────────────────┼────────┼────────────────────────────────────────────────────────────────────────┤                                                                                                                           
+  │ 7 — Produtos      │ ✅     │ VariantManager, ProductForm, StockMovement por variante, CRUD completo │                                                                                                                            
+  ├───────────────────┼────────┼────────────────────────────────────────────────────────────────────────┤                                                                                                                           
+  │ 8 — Estoque geral │ ✅     │ Tabela com busca debounce, filtros, badge mais crítico com tooltip     │                                                                                                                            
+  ├───────────────────┼────────┼────────────────────────────────────────────────────────────────────────┤
+  │ 9 — Movimentações │ ✅     │ Timeline por variante, página de histórico com filtros                 │
+  ├───────────────────┼────────┼────────────────────────────────────────────────────────────────────────┤
+  │ 10 — Alertas      │ ✅     │ Resend + throttle 24h por variantId (não por produto)                  │
+  ├───────────────────┼────────┼────────────────────────────────────────────────────────────────────────┤
+  │ 11 — Qualidade    │ ✅     │ Zero erros TypeScript, build limpo, README completo                    │
+  └───────────────────┴────────┴────────────────────────────────────────────────────────────────────────┘
+
+  Pontos técnicos notáveis
+
+  - Prisma v7 exige adapter (@prisma/adapter-pg) e não aceita url no schema
+  - Zod v4 usa .issues em vez de .errors
+  - Next.js 16 deprecou middleware.ts → agora é proxy.ts com export const proxy
+  - auth.config.ts separado para o proxy (sem Prisma, Edge-safe)
+
+  Para rodar: npm run dev em /home/bruno/Projetos/lojaderoupaia/app

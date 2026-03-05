@@ -1,0 +1,86 @@
+login com admin@lojaderoupas.com / admin123
+
+
+Prompts de debug:
+
+1 - Ao tentar logar o aplicativo não conseguiu encontrar usuário/ senha
+
+
+Trying to login we inccurred in error, so it is necessaciry to verify if the databese exists, if the verification proces is correct and if it is configured the right way, if the database is up and configured correctly and if the app is connected the right way. 
+
+2 - Após correção de banco de dados, o login levou a página nenhum
+
+After sucessufully login I am not being redirected anywhere usefull, i am arriving at "localhost:300" which shouw me the "NEXT.js" default page. I should arrive at the sometipe of home page from which i should be able to navigate to every other page in the app. 
+
+
+
+3 - Erro de console no dashboard da aplicação 
+
+"Only plain objects can be passed to Client Components from Server Components. Decimal objects are not supported.
+  {id: ..., name: ..., description: ..., price: Decimal, brand: ..., gender: ..., categoryId: ..., supplierId: ..., lastAlertSentAt: ..., createdAt: ..., updatedAt: ..., category: ..., supplier: ..., images: ..., variants: ...}"
+
+Now that the pages are running we have this console error on the dashboard page "Only plain objects can be passed to Client Components from Server Components. Decimal objects are not supported.
+  {id: ..., name: ..., description: ..., price: Decimal, brand: ..., gender: ..., categoryId: ..., supplierId: ..., lastAlertSentAt: ..., createdAt: ..., updatedAt: ..., category: ..., supplier: ..., images: ..., variants: ...}"
+
+Correct it, show me what you did and explain it to me
+
+
+4 - preço não está mascarado, podendo causar problemas ao subir um valor novo (mas não aceite letras, apenas numeros)
+
+The product price should have a mask, please include a npm money mask, like this 
+
+// Masking input element to money.
+VMasker(document.querySelector("data-js-input")).maskMoney();
+
+// Masking input element to money with options.
+VMasker(document.querySelector("data-js-input")).maskMoney({
+  // Decimal precision -> "90"
+  precision: 2,
+  // Decimal separator -> ",90"
+  separator: ',',
+  // Number delimiter -> "12.345.678"
+  delimiter: '.',
+  // Money unit -> "R$ 12.345.678,90"
+  unit: 'R$',
+  // Money unit -> "12.345.678,90 R$"
+  suffixUnit: 'R$',
+  // Force type only number instead decimal,
+  // masking decimals with ",00"
+  // Zero cents -> "R$ 1.234.567.890,00"
+  zeroCents: true
+});
+
+// Masking an array of input elements to money.
+VMasker(document.querySelectorAll("data-js-input")).maskMoney();
+
+// Converts number to money string
+VMasker.toMoney(1234); // -> R$ 1.234,00
+
+Make all the necessary alterations to run this and check for errors
+
+
+5 - Erro quando tentava subir uma imagem 
+
+"JSON.parse: unexpected end of data at line 1 column 1 of the JSON data"
+
+hen i tried to upload a photo to a product the following error apeared "JSON.parse: unexpected end of data at line 1 column 1 of the JSON data", find th4e source of this error and correct it 
+
+6 - Imagem não vai
+
+❯ When i try to upload a image it fails. Correct it, show and explain to me what you did
+
+7 - Ao tentar salvar alterações dá "invalid url"
+
+When i try to save alterations in a product it gives me a error message of "Invalid URL" Correct it, show and explain to me what you did
+
+8 - Agrupou Variantes como cor e tamanho e tornou variantes obrigatórias.
+
+The "Variantes" section is wrong. It should not be mandatory, some products may not have "variantes".
+
+ALSO it should have a "cor" and "tamanho" e "quantidade" OUTSIDE the "variante" section. 
+
+Correct it, show and explain to me what you did
+
+9 - Ao tentar editar e incluir fotos em um produto 
+
+
