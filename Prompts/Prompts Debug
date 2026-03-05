@@ -81,6 +81,12 @@ ALSO it should have a "cor" and "tamanho" e "quantidade" OUTSIDE the "variante" 
 
 Correct it, show and explain to me what you did
 
-9 - Ao tentar editar e incluir fotos em um produto 
+9 - Categoria não pode ser reorganizada com drag and drop
 
+I created a new category and tried to reorganize them by drag and drop, as I described i wanted in the PRD, section 7," Reordenação via drag-and-drop", correct it, show me what you did and explain.  
+
+10 - Produto e variante IGUAIS não se agrupam
+
+I created a product "http://localhost:3000/products/cmmdou36a0009stgf0pbb17xd" and its variante have the same size and color. It should be counted as only one product. The variants should be compared to avoyd "duplicity" of products or miscalculation. Fix it, show me and explain   
+ 
 

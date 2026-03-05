@@ -1,13 +1,14 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState, useRef, useTransition } from "react";
 import { Category } from "@prisma/client";
-import { createCategory, updateCategory, deleteCategory } from "@/actions/categories";
+import { createCategory, updateCategory, deleteCategory, reorderCategories } from "@/actions/categories";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ConfirmDialog } from "@/components/layout/ConfirmDialog";
 import { toast } from "sonner";
-import { Pencil, Trash2, Plus, Check, X } from "lucide-react";
+import { Pencil, Trash2, Plus, Check, X, GripVertical } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 interface CategoriesClientProps {
   initialCategories: Category[];
@@ -21,19 +22,23 @@ export function CategoriesClient({ initialCategories }: CategoriesClientProps) {
   const [deleteTarget, setDeleteTarget] = useState<Category | null>(null);
   const [isPending, startTransition] = useTransition();
 
+  // Drag state
+  const dragIndex = useRef<number | null>(null);
+  const [dragOverIndex, setDragOverIndex] = useState<number | null>(null);
+
+  // ─── CRUD ────────────────────────────────────────────────────────────────────
+
   function handleCreate() {
     if (!newName.trim()) return;
     const formData = new FormData();
     formData.set("name", newName.trim());
-
     startTransition(async () => {
       const result = await createCategory(formData);
       if (result.error) {
         toast.error(result.error);
       } else {
-        toast.success("Categoria criada com sucesso!");
+        toast.success("Categoria criada!");
         setNewName("");
-        // Refresh from server by reloading
         window.location.reload();
       }
     });
@@ -53,7 +58,6 @@ export function CategoriesClient({ initialCategories }: CategoriesClientProps) {
     if (!editingName.trim()) return;
     const formData = new FormData();
     formData.set("name", editingName.trim());
-
     startTransition(async () => {
       const result = await updateCategory(id, formData);
       if (result.error) {
@@ -80,11 +84,59 @@ export function CategoriesClient({ initialCategories }: CategoriesClientProps) {
     });
   }
 
+  // ─── Drag-and-drop ───────────────────────────────────────────────────────────
+
+  function handleDragStart(e: React.DragEvent, index: number) {
+    e.dataTransfer.setData("text/plain", String(index));
+    e.dataTransfer.effectAllowed = "move";
+    dragIndex.current = index;
+  }
+
+  function handleDragOver(e: React.DragEvent, index: number) {
+    e.preventDefault();
+    e.dataTransfer.dropEffect = "move";
+    if (dragIndex.current !== index) setDragOverIndex(index);
+  }
+
+  function handleDrop(e: React.DragEvent, index: number) {
+    e.preventDefault();
+    const from = dragIndex.current;
+    if (from === null || from === index) {
+      dragIndex.current = null;
+      setDragOverIndex(null);
+      return;
+    }
+
+    const reordered = [...categories];
+    const [moved] = reordered.splice(from, 1);
+    reordered.splice(index, 0, moved);
+
+    // Optimistic update
+    setCategories(reordered);
+    dragIndex.current = null;
+    setDragOverIndex(null);
+
+    // Persist
+    startTransition(async () => {
+      const result = await reorderCategories(reordered.map((c) => c.id));
+      if (!result.success) toast.error("Erro ao salvar ordem.");
+    });
+  }
+
+  function handleDragEnd() {
+    dragIndex.current = null;
+    setDragOverIndex(null);
+  }
+
+  // ─── Render ──────────────────────────────────────────────────────────────────
+
   return (
     <div className="mx-auto max-w-2xl space-y-6">
       <div>
         <h1 className="text-2xl font-bold">Categorias</h1>
-        <p className="text-sm text-muted-foreground">Gerencie as categorias dos produtos.</p>
+        <p className="text-sm text-muted-foreground">
+          Gerencie as categorias dos produtos. Arraste para reordenar.
+        </p>
       </div>
 
       {/* Formulário de criação */}
@@ -110,8 +162,30 @@ export function CategoriesClient({ initialCategories }: CategoriesClientProps) {
           </p>
         ) : (
           <ul className="divide-y">
-            {categories.map((cat) => (
-              <li key={cat.id} className="flex items-center gap-2 px-4 py-3">
+            {categories.map((cat, index) => (
+              <li
+                key={cat.id}
+                draggable={editingId !== cat.id}
+                onDragStart={(e) => handleDragStart(e, index)}
+                onDragOver={(e) => handleDragOver(e, index)}
+                onDrop={(e) => handleDrop(e, index)}
+                onDragEnd={handleDragEnd}
+                className={cn(
+                  "flex items-center gap-2 px-4 py-3 transition-colors",
+                  dragOverIndex === index && dragIndex.current !== index
+                    ? "bg-primary/10 border-t-2 border-primary"
+                    : "hover:bg-gray-50 dark:hover:bg-gray-800/50",
+                  dragIndex.current === index && "opacity-40"
+                )}
+              >
+                {/* Grip handle */}
+                <GripVertical
+                  className={cn(
+                    "h-4 w-4 shrink-0 text-muted-foreground/40",
+                    editingId !== cat.id && "cursor-grab active:cursor-grabbing"
+                  )}
+                />
+
                 {editingId === cat.id ? (
                   <>
                     <Input
@@ -125,31 +199,17 @@ export function CategoriesClient({ initialCategories }: CategoriesClientProps) {
                       autoFocus
                       disabled={isPending}
                     />
-                    <Button
-                      size="icon"
-                      variant="ghost"
-                      onClick={() => handleUpdate(cat.id)}
-                      disabled={isPending}
-                    >
+                    <Button size="icon" variant="ghost" onClick={() => handleUpdate(cat.id)} disabled={isPending}>
                       <Check className="h-4 w-4 text-green-600" />
                     </Button>
-                    <Button
-                      size="icon"
-                      variant="ghost"
-                      onClick={handleCancelEdit}
-                      disabled={isPending}
-                    >
+                    <Button size="icon" variant="ghost" onClick={handleCancelEdit} disabled={isPending}>
                       <X className="h-4 w-4" />
                     </Button>
                   </>
                 ) : (
                   <>
                     <span className="flex-1 text-sm font-medium">{cat.name}</span>
-                    <Button
-                      size="icon"
-                      variant="ghost"
-                      onClick={() => handleStartEdit(cat)}
-                    >
+                    <Button size="icon" variant="ghost" onClick={() => handleStartEdit(cat)}>
                       <Pencil className="h-4 w-4" />
                     </Button>
                     <Button

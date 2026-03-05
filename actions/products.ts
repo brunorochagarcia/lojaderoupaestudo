@@ -154,6 +154,8 @@ export async function createProduct(data: ProductFormData, performedBy: string) 
 
   const activeImages = images.filter((i) => !i.isDeleted);
 
+  const hasVariants = variants.length > 0;
+
   const product = await prisma.product.create({
     data: {
       name,
@@ -163,9 +165,10 @@ export async function createProduct(data: ProductFormData, performedBy: string) 
       gender,
       categoryId,
       supplierId,
-      color: color ?? null,
-      size: size ?? null,
-      quantity: quantity ?? 0,
+      // When variants are present, direct fields are meaningless — always null/0
+      color: hasVariants ? null : (color ?? null),
+      size: hasVariants ? null : (size ?? null),
+      quantity: hasVariants ? 0 : (quantity ?? 0),
       images: {
         create: activeImages.map((img) => ({
           url: img.url,
@@ -265,6 +268,8 @@ export async function updateProduct(id: string, data: ProductFormData, performed
     await prisma.stockMovement.createMany({ data: outMovements });
   }
 
+  const hasVariants = incomingVariants.length > 0;
+
   // Atualizar produto
   await prisma.product.update({
     where: { id },
@@ -276,9 +281,10 @@ export async function updateProduct(id: string, data: ProductFormData, performed
       gender,
       categoryId,
       supplierId,
-      color: color ?? null,
-      size: size ?? null,
-      quantity: quantity ?? 0,
+      // When variants are present, direct fields are meaningless — always null/0
+      color: hasVariants ? null : (color ?? null),
+      size: hasVariants ? null : (size ?? null),
+      quantity: hasVariants ? 0 : (quantity ?? 0),
     },
   });
 

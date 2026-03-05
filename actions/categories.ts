@@ -18,7 +18,7 @@ function toSlug(name: string) {
 }
 
 export async function getCategories() {
-  return prisma.category.findMany({ orderBy: { name: "asc" } });
+  return prisma.category.findMany({ orderBy: [{ order: "asc" }, { name: "asc" }] });
 }
 
 export async function createCategory(formData: FormData) {
@@ -31,7 +31,9 @@ export async function createCategory(formData: FormData) {
   const slug = toSlug(name);
 
   try {
-    await prisma.category.create({ data: { name, slug } });
+    const max = await prisma.category.aggregate({ _max: { order: true } });
+    const nextOrder = (max._max.order ?? -1) + 1;
+    await prisma.category.create({ data: { name, slug, order: nextOrder } });
   } catch {
     return { error: "Já existe uma categoria com esse nome." };
   }
@@ -56,6 +58,17 @@ export async function updateCategory(id: string, formData: FormData) {
     return { error: "Já existe uma categoria com esse nome." };
   }
 
+  revalidatePath("/settings/categories");
+  revalidatePath("/");
+  return { success: true };
+}
+
+export async function reorderCategories(ids: string[]) {
+  await Promise.all(
+    ids.map((id, index) =>
+      prisma.category.update({ where: { id }, data: { order: index } })
+    )
+  );
   revalidatePath("/settings/categories");
   revalidatePath("/");
   return { success: true };

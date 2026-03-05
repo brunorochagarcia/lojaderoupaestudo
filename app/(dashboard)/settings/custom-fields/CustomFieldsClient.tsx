@@ -1,11 +1,12 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState, useRef, useTransition } from "react";
 import { CustomField, CustomFieldType } from "@prisma/client";
 import {
   createCustomField,
   updateCustomField,
   deleteCustomField,
+  reorderCustomFields,
 } from "@/actions/customFields";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -20,6 +21,7 @@ import { ConfirmDialog } from "@/components/layout/ConfirmDialog";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
 import { Plus, Trash2, Pencil, GripVertical, Check, X } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 interface CustomFieldsClientProps {
   initialFields: CustomField[];
@@ -53,6 +55,50 @@ export function CustomFieldsClient({ initialFields }: CustomFieldsClientProps) {
   const [editForm, setEditForm] = useState<NewFieldForm>(emptyForm);
   const [deleteTarget, setDeleteTarget] = useState<CustomField | null>(null);
   const [isPending, startTransition] = useTransition();
+
+  // Drag state
+  const dragIndex = useRef<number | null>(null);
+  const [dragOverIndex, setDragOverIndex] = useState<number | null>(null);
+
+  function handleDragStart(e: React.DragEvent, index: number) {
+    e.dataTransfer.setData("text/plain", String(index));
+    e.dataTransfer.effectAllowed = "move";
+    dragIndex.current = index;
+  }
+
+  function handleDragOver(e: React.DragEvent, index: number) {
+    e.preventDefault();
+    e.dataTransfer.dropEffect = "move";
+    if (dragIndex.current !== index) setDragOverIndex(index);
+  }
+
+  function handleDrop(e: React.DragEvent, index: number) {
+    e.preventDefault();
+    const from = dragIndex.current;
+    if (from === null || from === index) {
+      dragIndex.current = null;
+      setDragOverIndex(null);
+      return;
+    }
+
+    const reordered = [...fields];
+    const [moved] = reordered.splice(from, 1);
+    reordered.splice(index, 0, moved);
+
+    setFields(reordered);
+    dragIndex.current = null;
+    setDragOverIndex(null);
+
+    startTransition(async () => {
+      const result = await reorderCustomFields(reordered.map((f) => f.id));
+      if (!result.success) toast.error("Erro ao salvar ordem.");
+    });
+  }
+
+  function handleDragEnd() {
+    dragIndex.current = null;
+    setDragOverIndex(null);
+  }
 
   function parseOptions(text: string) {
     return text
@@ -195,8 +241,22 @@ export function CustomFieldsClient({ initialFields }: CustomFieldsClientProps) {
           </p>
         ) : (
           <ul className="divide-y">
-            {fields.map((field) => (
-              <li key={field.id} className="px-4 py-3">
+            {fields.map((field, index) => (
+              <li
+                key={field.id}
+                draggable={editingId !== field.id}
+                onDragStart={(e) => handleDragStart(e, index)}
+                onDragOver={(e) => handleDragOver(e, index)}
+                onDrop={(e) => handleDrop(e, index)}
+                onDragEnd={handleDragEnd}
+                className={cn(
+                  "px-4 py-3 transition-colors",
+                  dragOverIndex === index && dragIndex.current !== index
+                    ? "bg-primary/10 border-t-2 border-primary"
+                    : "hover:bg-gray-50 dark:hover:bg-gray-800/50",
+                  dragIndex.current === index && "opacity-40"
+                )}
+              >
                 {editingId === field.id ? (
                   <div className="space-y-2">
                     <div className="grid grid-cols-2 gap-2">
@@ -259,7 +319,7 @@ export function CustomFieldsClient({ initialFields }: CustomFieldsClientProps) {
                 ) : (
                   <div className="flex items-start justify-between">
                     <div className="flex items-start gap-2">
-                      <GripVertical className="h-4 w-4 text-muted-foreground mt-0.5 cursor-grab" />
+                      <GripVertical className="h-4 w-4 shrink-0 text-muted-foreground/40 mt-0.5 cursor-grab active:cursor-grabbing" />
                       <div>
                         <div className="flex items-center gap-2">
                           <span className="text-sm font-medium">{field.label}</span>

@@ -125,6 +125,8 @@ export function ProductForm({
       }
     }
 
+    const hasVariants = variants.length > 0;
+
     const productData: ProductFormData = {
       name: data.name,
       description: data.description,
@@ -133,9 +135,10 @@ export function ProductForm({
       gender: data.gender,
       categoryId: data.categoryId,
       supplierId: data.supplierId,
-      color: data.color || undefined,
-      size: data.size || undefined,
-      quantity: data.quantity ? parseInt(data.quantity) : undefined,
+      // When variants exist, direct color/size/quantity are irrelevant and must be cleared
+      color: hasVariants ? undefined : (data.color || undefined),
+      size: hasVariants ? undefined : (data.size || undefined),
+      quantity: hasVariants ? undefined : (data.quantity ? parseInt(data.quantity) : undefined),
       variants,
       images,
       customFields: customFieldValues,
@@ -345,47 +348,51 @@ export function ProductForm({
                 )}
               />
 
-              <FormField
-                control={form.control}
-                name="color"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Cor</FormLabel>
-                    <FormControl>
-                      <Input placeholder="Ex: Preto, Azul…" {...field} disabled={isPending} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+              {variants.length === 0 && (
+                <>
+                  <FormField
+                    control={form.control}
+                    name="color"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Cor</FormLabel>
+                        <FormControl>
+                          <Input placeholder="Ex: Preto, Azul…" {...field} disabled={isPending} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
 
-              <FormField
-                control={form.control}
-                name="size"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Tamanho</FormLabel>
-                    <FormControl>
-                      <Input placeholder="Ex: M, GG, 42…" {...field} disabled={isPending} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+                  <FormField
+                    control={form.control}
+                    name="size"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Tamanho</FormLabel>
+                        <FormControl>
+                          <Input placeholder="Ex: M, GG, 42…" {...field} disabled={isPending} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
 
-              <FormField
-                control={form.control}
-                name="quantity"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Quantidade</FormLabel>
-                    <FormControl>
-                      <Input type="number" min="0" placeholder="0" {...field} disabled={isPending} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+                  <FormField
+                    control={form.control}
+                    name="quantity"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Quantidade</FormLabel>
+                        <FormControl>
+                          <Input type="number" min="0" placeholder="0" {...field} disabled={isPending} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </>
+              )}
             </div>
           </section>
 
